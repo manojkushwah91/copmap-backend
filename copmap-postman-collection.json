@@ -1,0 +1,243 @@
+{
+  "info": {
+    "name": "CopMap Backend",
+    "_postman_id": "11111111-2222-3333-4444-555555555555",
+    "description": "Postman collection for CopMap police operations backend.\n\nIncludes Auth, Operations, Alerts flows and notes for WebSocket testing.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"planner1\",\n  \"password\": \"password\",\n  \"role\": \"PLANNER\",\n  \"station\": \"Main Station\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"planner1\",\n  \"password\": \"password\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Operations",
+      "item": [
+        {
+          "name": "Create Operation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/operations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "operations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"PATROL\",\n  \"area\": \"{\\\"type\\\":\\\"Polygon\\\",\\\"coordinates\\\":[]}\",\n  \"startTime\": \"2026-02-23T10:00:00\",\n  \"endTime\": \"2026-02-23T14:00:00\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Assign Officer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/operations/{{operationId}}/assign/{{officerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "operations",
+                "{{operationId}}",
+                "assign",
+                "{{officerId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Close Operation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/operations/{{operationId}}/close",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "operations",
+                "{{operationId}}",
+                "close"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Download Report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/operations/{{operationId}}/report",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "operations",
+                "{{operationId}}",
+                "report"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Alerts",
+      "item": [
+        {
+          "name": "Create Alert",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/alerts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "alerts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"operationId\": \"{{operationId}}\",\n  \"userId\": \"{{officerId}}\",\n  \"type\": \"SUSPICIOUS_ACTIVITY\",\n  \"description\": \"Bike circling the checkpoint\",\n  \"timestamp\": \"2026-02-23T11:15:00\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notes",
+      "item": [
+        {
+          "name": "WebSocket Monitoring Notes",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "https://example.org",
+              "host": [
+                "example",
+                "org"
+              ]
+            },
+            "description": "WebSocket is not directly testable from Postman collection JSON, but use any STOMP/WebSocket client:\n\n1. Connect to ws://localhost:8080/ws (SockJS supported).\n2. Subscribe to /topic/monitor/{operationId} as SUPERVISOR.\n3. Send LocationDTO payloads to /app/location as OFFICER.\n"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "operationId",
+      "value": ""
+    },
+    {
+      "key": "officerId",
+      "value": ""
+    }
+  ]
+}
+
